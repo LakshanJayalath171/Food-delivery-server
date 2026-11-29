@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import mongoose, { Model } from 'mongoose';
 import { Order, OrderDocument } from '../orders/schema/orders.schema.js';
 import {
   Category,
@@ -223,46 +223,30 @@ export class AdminService {
   }
 
   // change category availability by id
-  async changeCategoryAvailabilityById(id: string, availability: boolean) {
-    const category = await this.categoryModel
-      .findByIdAndUpdate(
-        id,
-        {
-          $set: {
-            availability,
-          },
-        },
-        { new: true },
-      )
-      .exec();
+  async changeCategoryAvailabilityById(id: string) {
+    const category = await this.categoryModel.findById(id);
 
-    if (!category) {
+    if(!category) {
       return {
         success: false,
         message: "Can't find this category",
       };
     }
 
+    category.availability = !category.availability;
+
+    await category.save();
+
     return {
       success: true,
       message: 'Category availability updated successfully',
-      category: category,
+      availability: category.availability,
     };
   }
 
   // change product availability by id
-  async changeProductAvailabilityById(id: string, availability: boolean) {
-    const product = await this.productModel
-      .findByIdAndUpdate(
-        id,
-        {
-          $set: {
-            availability,
-          },
-        },
-        { new: true },
-      )
-      .exec();
+  async changeProductAvailabilityById(id: string) {
+    const product = await this.productModel.findById(id);
 
     if (!product) {
       return {
@@ -270,6 +254,10 @@ export class AdminService {
         message: "Can't find this product",
       };
     }
+
+    product.availability = !product.availability;
+
+    await product.save();
 
     return {
       success: true,

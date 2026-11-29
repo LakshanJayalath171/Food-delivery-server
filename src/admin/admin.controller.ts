@@ -80,14 +80,14 @@ export class AdminController {
   
   // change category availability by id
   @Put('change-category-availability/:id')
-  async changeCategoryAvailabilityById(@Param('id') id: string, @Body() updateData: any) {
-    return this.adminService.changeCategoryAvailabilityById(id, updateData.availability);
+  async changeCategoryAvailabilityById(@Param('id') id: string) {
+    return this.adminService.changeCategoryAvailabilityById(id);
   }
 
   // change product availability by id
   @Put('change-product-availability/:id')
-  async changeProductAvailabilityById(@Param('id') id: string, @Body() updateData: any) {
-    return this.adminService.changeProductAvailabilityById(id, updateData.availability);
+  async changeProductAvailabilityById(@Param('id') id: string) {
+    return this.adminService.changeProductAvailabilityById(id);
   }
   
 }
