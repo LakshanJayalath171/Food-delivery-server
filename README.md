@@ -144,6 +144,9 @@ npm install
 
 Create a `.env` file in the root directory.
 
+Set `REDIS_URL` to your Redis connection URL. If it is omitted, the server uses
+`redis://localhost:6379`. Redis connects and retries in the background, so an
+unavailable Redis instance does not prevent the API from starting.
 
 
 ## 🔐 Security & Validation

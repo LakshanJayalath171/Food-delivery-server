@@ -11,7 +11,7 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { ProductModule } from './product/product.module.js';
 import { OrdersModule } from './orders/orders.module.js';
 import { CartModule } from './cart/cart.module.js';
-
+import { RedisModule } from './redis/redis.module.js';
 
 @Module({
   imports: [
@@ -26,7 +26,8 @@ import { CartModule } from './cart/cart.module.js';
         uri: configService.get<string>('MONGO_URI'),
       }),
     }),
-
+    RedisModule,
+    
     CloudinaryModule,
 
     AuthModule,
@@ -43,6 +44,7 @@ import { CartModule } from './cart/cart.module.js';
 
     CartModule,
 
+    
 
   ],
   controllers: [AppController],

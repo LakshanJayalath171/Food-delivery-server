@@ -5,6 +5,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Product, productDocument } from './schema/product.schema.js';
 import { Model } from 'mongoose';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
+import { RedisService } from '../redis/redis.service.js';
 
 @Injectable()
 export class ProductService {
@@ -12,6 +13,7 @@ export class ProductService {
     @InjectModel(Product.name)
     private readonly productModel: Model<productDocument>,
     private readonly cloudinaryService: CloudinaryService,
+    private readonly redisService: RedisService,
   ) {}
 
   async create(createProductDto: CreateProductDto, file: Express.Multer.File) {
@@ -80,6 +82,47 @@ export class ProductService {
         );
       }
     }
+  }
+
+
+  // get popular products from redis cache if available, otherwise fetch from database and cache it
+  async getPopularProducts() {
+
+    const redisClient = this.redisService.getClient();
+
+    // check redis cache for popular products
+    const cachedProducts = await redisClient.get('popular_products');
+
+    if(cachedProducts) {
+      console.log('Cache hit: popular prodcuts');
+
+      return{
+        success: true,
+        source: 'redis',
+        product:JSON.parse(cachedProducts)
+      }
+    }
+
+    console.log("Cache miss:popular product")
+
+    const popularProducts = await this.productModel
+      .find({availability:true})
+      .sort({ num_of_orders: -1 })
+      .limit(10)
+      .lean()
+      .exec();
+
+    // cache the popular products in redis for 1 hour (3600 seconds)
+
+    await redisClient.set('popular_products', JSON.stringify(popularProducts), {
+      EX: 3600,
+    });
+
+    return {
+      success: true,
+      source: 'database',
+      product: popularProducts,
+    };
   }
 
 }

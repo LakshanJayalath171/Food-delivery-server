@@ -50,4 +50,9 @@ export class ProductController {
     return this.productService.create(createProductDto, file);
   }
 
+  @Get('popular')
+  async getPopularProducts() {
+    return this.productService.getPopularProducts();
+  }
+
 }
